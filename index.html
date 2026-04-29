@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#000000">
+  <title>CHATROOM_v0.3b</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=VT323&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    @keyframes blink { 0%,100%{opacity:1}50%{opacity:0} }
+  </style>
+</head>
+<body>
+
+<!-- ===== AGREEMENT SCREEN ===== -->
+<div id="agreement-screen">
+  <div class="agreement-window">
+    <div class="agreement-title">⚠ ПОЛЬЗОВАТЕЛЬСКОЕ СОГЛАШЕНИЕ — CHATROOM_v0.3b</div>
+    <div class="agreement-body">
+      <p class="warn">ВНИМАНИЕ. Прочитайте перед входом.</p>
+      <p>Данный сайт является <span class="highlight">интерактивным хоррор-опытом</span>. Всё происходящее — художественный вымысел. Все персонажи и события выдуманы.</p>
+      <p>Сайт содержит <span class="highlight">психологически тяжёлый контент</span>: резкие звуки, визуальные эффекты, темы одиночества и смерти, нарушение четвёртой стены.</p>
+      <p class="warn">Администрация не несёт ответственности за:</p>
+      <p>— психологический дискомфорт во время или после прохождения<br>
+      — нарушения сна, тревожность или иные реакции<br>
+      — последствия для лиц с повышенной чувствительностью к хоррору</p>
+      <p>Вход разрешён лицам <span class="highlight">старше 18 лет</span>. Не рекомендуется при эпилепсии, сердечно-сосудистых заболеваниях или в состоянии сильного стресса.</p>
+      <p>Сайт может запросить <span class="highlight">приблизительную геолокацию</span> (только город) для создания атмосферы. Данные не сохраняются и не передаются третьим лицам.</p>
+      <p class="warn">Продолжая, вы подтверждаете что осознаёте характер контента.</p>
+    </div>
+    <div class="agreement-checkbox">
+      <label><input type="checkbox" id="check1" onchange="checkAgreement()"> Я прочитал(а) соглашение и принимаю его условия</label>
+      <label><input type="checkbox" id="check2" onchange="checkAgreement()"> Мне исполнилось 18 лет. Я готов(а) к хоррор-контенту.</label>
+      <label><input type="checkbox" id="check3" onchange="checkAgreement()"> Разрешаю определить мой город для атмосферы игры</label>
+    </div>
+    <div class="geo-notice">геолокация · только город · данные не сохраняются</div>
+    <button id="agree-btn" disabled onclick="startGame()">[ ВОЙТИ ]</button>
+  </div>
+</div>
+
+<!-- NIGHT GATE -->
+<div id="night-gate" style="display:none;">
+  <div class="gate-text">
+    CHATROOM_v0.3b<br>
+    <span style="font-size:18px;color:#5a0000">этот сервер работает только ночью</span><br>
+    <span style="font-size:14px;color:#3d0000">возвращайтесь когда стемнеет</span><br><br>
+    <span style="font-size:12px;color:#2a0000;animation:blink 3s infinite;display:inline-block;">он будет ждать</span>
+  </div>
+  <div class="gate-sub" id="night-time-hint"></div>
+</div>
+
+<!-- BOOT SCREEN -->
+<div id="boot-screen"></div>
+
+<!-- MAIN DESKTOP -->
+<div id="desktop" style="display:none;">
+
+  <!-- Glitch layers -->
+  <div id="glitch-overlay"></div>
+  <div id="glitch-lines"></div>
+  <div id="chromatic-overlay"></div>
+  <div id="red-flash"></div>
+  <div class="static-noise" id="static-noise"></div>
+  <div id="screamer"></div>
+
+  <!-- TIMER -->
+  <div class="win98-window" id="timer-window" style="top:40px;left:600px;">
+    <div class="win98-titlebar"><div class="title">⏱ СЕССИЯ</div></div>
+    <div class="win98-content">
+      <div id="timer-display">35:00</div>
+      <div id="timer-label">сессия активна</div>
+    </div>
+  </div>
+
+  <!-- CHAT WINDOW -->
+  <div class="win98-window" id="chat-window" style="top:40px;left:60px;">
+    <div class="win98-titlebar">
+      <div class="title"><span class="title-icon"></span>CHATROOM_v0.3b — kay1997</div>
+      <div class="win98-controls">
+        <div class="win98-btn">_</div>
+        <div class="win98-btn">□</div>
+        <div class="win98-btn" onclick="if(window.confirm('Закрыть чат?')){}">✕</div>
+      </div>
+    </div>
+    <div class="win98-content">
+      <div id="chat-messages"></div>
+      <div class="typing-indicator" id="typing-indicator"></div>
+      <div id="options-panel"></div>
+      <div id="chat-input-area">
+        <input type="text" id="chat-input" placeholder="написать сообщение..." maxlength="200" disabled>
+      </div>
+    </div>
+  </div>
+
+  <!-- GHOST PANEL -->
+  <div class="win98-window" id="ghost-panel" style="display:none;top:40px;right:20px;">
+    <div class="win98-titlebar">
+      <div class="title"><span class="title-icon" style="background:#550000;"></span>ДРУГИЕ СЕССИИ [архив]</div>
+      <div class="win98-controls"><div class="win98-btn">_</div></div>
+    </div>
+    <div class="win98-content">
+      <div id="ghost-panel-content"></div>
+    </div>
+  </div>
+
+  <!-- COUNTER -->
+  <div class="win98-window" id="counter-window" style="bottom:50px;right:20px;">
+    <div class="win98-titlebar"><div class="title">СТАТИСТИКА</div></div>
+    <div class="win98-content">
+      <div id="counter-content">
+        посетителей: 000001337<br>
+        последнее обновление:<br>14.11.1997<br>
+        <span style="color:#3d0000">——————————</span><br>
+        <span style="color:#4a0000">сессий сегодня: 1</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TASKBAR -->
+  <div id="taskbar">
+    <button class="start-btn">▶ ПУСК</button>
+    <div class="task-item">CHATROOM_v0.3b</div>
+    <div class="clock" id="taskbar-clock">--:--</div>
+  </div>
+
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/glitch.js"></script>
+<script src="js/game.js"></script>
+<script>
+  function checkAgreement() {
+    const c1 = document.getElementById('check1').checked;
+    const c2 = document.getElementById('check2').checked;
+    const c3 = document.getElementById('check3').checked;
+    const btn = document.getElementById('agree-btn');
+    if (c1 && c2) {
+      btn.classList.add('ready');
+      btn.disabled = false;
+    } else {
+      btn.classList.remove('ready');
+      btn.disabled = true;
+    }
+    if (c3 && navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        fetch(`https://nominatim.openstreetmap.org/reverse?lat=${pos.coords.latitude}&lon=${pos.coords.longitude}&format=json`)
+          .then(r => r.json())
+          .then(d => { window._userCity = d.address.city || d.address.town || d.address.village || null; })
+          .catch(() => {});
+      }, () => {});
+    }
+  }
+
+  function startGame() {
+    const btn = document.getElementById('agree-btn');
+    if (btn.disabled) return;
+    if (window._userCity) window._overrideCity = window._userCity;
+    document.getElementById('agreement-screen').style.display = 'none';
+    AudioEngine.init();
+    Game.init();
+  }
+
+  window.addEventListener('load', () => {
+    const hint = document.getElementById('night-time-hint');
+    if (hint) {
+      const h = new Date().getHours();
+      hint.textContent = `сейчас ${String(h).padStart(2,'0')}:${String(new Date().getMinutes()).padStart(2,'0')} · доступ откроется в 23:00`;
+    }
+  });
+</script>
+</body>
+</html>
